@@ -1,4 +1,5 @@
 #include "Submenu.hpp"
+#include "Theme.hpp"
 
 namespace YimMenu
 {
@@ -21,22 +22,28 @@ namespace YimMenu
 		{
 			if (category)
 			{
-				auto& style = ImGui::GetStyle();
-				auto color  = style.Colors[ImGuiCol_Button];
-				color.w -= 0.5;
-
 				auto active = category == GetActiveCategory();
 
-				if (!active)
-					ImGui::PushStyleColor(ImGuiCol_Button, color);
+				if (active)
+				{
+					ImGui::PushStyleColor(ImGuiCol_Button, Theme::Accent);
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::AccentHover);
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::AccentHover);
+				}
+				else
+				{
+					ImGui::PushStyleColor(ImGuiCol_Button, Theme::TabIdle);
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::AccentDim);
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::Accent);
+					ImGui::PushStyleColor(ImGuiCol_Text, Theme::TextDim);
+				}
 
 				if (ImGui::Button(category->m_Name.data(), ImVec2(category->GetLength(), 35)))
 				{
 					SetActiveCategory(category);
 				}
 
-				if (!active)
-					ImGui::PopStyleColor();
+				ImGui::PopStyleColor(active ? 3 : 4);
 
 				if (m_Categories.back() != category)
 					ImGui::SameLine();

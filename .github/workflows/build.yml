@@ -1,0 +1,28 @@
+name: Build DLL
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Generate CMake project
+        run: cmake -D CMAKE_BUILD_TYPE=Release -S. -Bbuild -G Ninja
+
+      - name: Build 64bit release DLL
+        run: cmake --build ./build --config Release --target Terminus --
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: noteware-dll
+          path: build/Terminus.dll

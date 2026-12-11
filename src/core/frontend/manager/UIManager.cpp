@@ -1,4 +1,5 @@
 #include "UIManager.hpp"
+#include "Theme.hpp"
 
 namespace YimMenu
 {
@@ -21,17 +22,36 @@ namespace YimMenu
 
 		if (ImGui::BeginChild("##submenus", ImVec2(120, ImGui::GetContentRegionAvail().y - 20), true))
 		{
+			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 6));
+			ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0, 0, 0, 0));
+			ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0, 0, 0, 0));
+			ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0, 0, 0, 0));
 			for (auto& submenu : m_Submenus)
 			{
-				if (ImGui::Selectable(submenu->m_Name.data(), (submenu == m_ActiveSubmenu)))
+				const bool active = (submenu == m_ActiveSubmenu);
+				const float h     = ImGui::GetTextLineHeight() + 14.0f;
+				const ImVec2 p    = ImGui::GetCursorScreenPos();
+				const ImVec2 size(ImGui::GetContentRegionAvail().x, h);
+				const bool hovered = ImGui::IsMouseHoveringRect(p, ImVec2(p.x + size.x, p.y + size.y));
+
+				ImVec4 bg = active ? Theme::Accent : (hovered ? Theme::AccentDim : ImVec4(0, 0, 0, 0));
+				ImGui::GetWindowDrawList()->AddRectFilled(p, ImVec2(p.x + size.x, p.y + size.y), ImGui::ColorConvertFloat4ToU32(bg), 8.0f);
+
+				std::string id = "##" + submenu->m_Name;
+				if (ImGui::Selectable(id.c_str(), active, 0, size))
 				{
 					SetActiveSubmenu(submenu);
 				}
+
+				const ImVec2 ts = ImGui::CalcTextSize(submenu->m_Name.c_str());
+				ImGui::GetWindowDrawList()->AddText(ImVec2(p.x + 14.0f, p.y + (h - ts.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_Text, active ? 1.0f : 0.8f), submenu->m_Name.c_str());
 			}
+			ImGui::PopStyleColor(3);
+			ImGui::PopStyleVar();
 		}
 		ImGui::EndChild();
 		
-		ImGui::Text("Terminus");
+		ImGui::TextColored(Theme::Accent, "NoteWare");
 
 		pos.y -= 28;
 		ImGui::SetCursorPos(ImVec2(pos.x + 130, pos.y));
